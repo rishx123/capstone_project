@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Capstone Project — Dev/QA Architecture</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 32px 40px;
+            min-width: 1500px;
+        }
+
+        /* ── TITLE ── */
+        .title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .title p {
+            font-size: 13px;
+            color: #8b949e;
+            letter-spacing: 1.5px;
+        }
+
+        .title-bar {
+            width: 260px;
+            height: 4px;
+            background: linear-gradient(90deg, #0078D4, #8250df, #2da44e, #fb8500);
+            margin: 14px auto 0;
+            border-radius: 2px;
+        }
+
+        /* ── ZONE WRAPPERS ── */
+        .zone {
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .zone>.ztag {
+            position: absolute;
+            top: -13px;
+            left: 18px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 3px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .z-azure {
+            border: 2px solid #21262d;
+            background: #161b22;
+        }
+
+        .z-shared {
+            border: 2px solid #8250df;
+            background: rgba(130, 80, 223, 0.07);
+        }
+
+        .z-shared>.ztag {
+            background: #8250df;
+            color: #fff;
+        }
+
+        .z-devqa {
+            border: 2px solid #2da44e;
+            background: rgba(45, 164, 78, 0.05);
+        }
+
+        .z-devqa>.ztag {
+            background: #2da44e;
+            color: #fff;
+        }
+
+        .z-vnet {
+            border: 2px solid #1b7a8a;
+            background: rgba(27, 122, 138, 0.07);
+            border-radius: 10px;
+        }
+
+        .z-vnet>.ztag {
+            background: #1b7a8a;
+            color: #fff;
+        }
+
+        .z-snet-app {
+            border: 2px dashed #4493f8;
+            background: rgba(68, 147, 248, 0.05);
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .z-snet-app>.ztag {
+            background: #1a3560;
+            color: #79c0ff;
+            border: 1px solid #4493f8;
+            font-size: 9px;
+            top: -11px;
+        }
+
+        .z-snet-pe {
+            border: 2px dashed #0d9488;
+            background: rgba(13, 148, 136, 0.05);
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .z-snet-pe>.ztag {
+            background: #0a2e2b;
+            color: #5eead4;
+            border: 1px solid #0d9488;
+            font-size: 9px;
+            top: -11px;
+        }
+
+        .z-dns {
+            border: 2px dashed #fb8500;
+            background: rgba(251, 133, 0, 0.04);
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .z-dns>.ztag {
+            background: #3d2200;
+            color: #fdb366;
+            border: 1px solid #fb8500;
+            font-size: 9px;
+            top: -11px;
+        }
+
+        .z-ado {
+            border: 2px solid #fb8500;
+            background: rgba(251, 133, 0, 0.06);
+        }
+
+        .z-ado>.ztag {
+            background: #fb8500;
+            color: #fff;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: #1c2128;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            transition: box-shadow 0.2s, transform 0.2s;
+            cursor: default;
+            min-width: 130px;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 24px rgba(0, 120, 212, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .card .icon {
+            font-size: 30px;
+            margin-bottom: 7px;
+            line-height: 1;
+        }
+
+        .card .name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e6edf3;
+            margin-bottom: 4px;
+        }
+
+        .card .sub {
+            font-size: 10px;
+            color: #8b949e;
+            line-height: 1.55;
+        }
+
+        .c-acr {
+            border-top: 3px solid #0078D4;
+        }
+
+        .c-kv {
+            border-top: 3px solid #da3633;
+        }
+
+        .c-stor {
+            border-top: 3px solid #8250df;
+        }
+
+        .c-fe {
+            border-top: 3px solid #2da44e;
+        }
+
+        .c-be {
+            border-top: 3px solid #fb8500;
+        }
+
+        .c-sql {
+            border-top: 3px solid #0078D4;
+        }
+
+        .c-sqldb {
+            border-top: 3px solid #4493f8;
+        }
+
+        .c-mon {
+            border-top: 3px solid #22d3ee;
+        }
+
+        .c-appi {
+            border-top: 3px solid #0ea5e9;
+        }
+
+        .c-pe {
+            border-top: 3px solid #0d9488;
+        }
+
+        .c-dns {
+            border-top: 3px solid #fb8500;
+        }
+
+        .c-usr {
+            border-top: 3px solid #8b949e;
+        }
+
+        .c-dev {
+            border-top: 3px solid #58a6ff;
+        }
+
+        /* ── BADGES ── */
+        .badge {
+            display: inline-block;
+            font-size: 8.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            margin: 2px 2px;
+            letter-spacing: 0.4px;
+        }
+
+        .b-pub {
+            background: rgba(45, 164, 78, 0.18);
+            color: #56d364;
+            border: 1px solid #2da44e;
+        }
+
+        .b-priv {
+            background: rgba(218, 54, 51, 0.18);
+            color: #ff7b72;
+            border: 1px solid #da3633;
+        }
+
+        .b-mi {
+            background: rgba(0, 120, 212, 0.18);
+            color: #58a6ff;
+            border: 1px solid #0078D4;
+        }
+
+        .b-vnet {
+            background: rgba(27, 122, 138, 0.18);
+            color: #5eead4;
+            border: 1px solid #1b7a8a;
+        }
+
+        /* ── NSG BADGE ── */
+        .nsg {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(88, 166, 255, 0.08);
+            border: 1px solid rgba(88, 166, 255, 0.25);
+            border-radius: 4px;
+            padding: 3px 9px;
+            font-size: 9px;
+            color: #79c0ff;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        /* ── LAYOUT ── */
+        .row {
+            display: flex;
+            flex-direction: row;
+            gap: 14px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .row-c {
+            display: flex;
+            flex-direction: row;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ── ARROWS ── */
+        .arr-r {
+            font-size: 22px;
+            color: #58a6ff;
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        .arr-d {
+            text-align: center;
+            font-size: 22px;
+            color: #8b949e;
+            margin: 8px 0;
+            line-height: 1;
+        }
+
+        .arr-lbl {
+            font-size: 9px;
+            color: #6e7681;
+            text-align: center;
+            line-height: 1.4;
+            max-width: 100px;
+        }
+
+        /* ── PIPELINE STAGES ── */
+        .stages {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .stage {
+            background: rgba(251, 133, 0, 0.1);
+            border: 1px solid rgba(251, 133, 0, 0.3);
+            border-radius: 20px;
+            padding: 4px 11px;
+            font-size: 10px;
+            color: #fdb366;
+            white-space: nowrap;
+        }
+
+        .sa {
+            color: #fb8500;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        /* ── DIVIDER ── */
+        .div {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #30363d, transparent);
+            margin: 14px 0;
+        }
+
+        /* ── SECTION LABEL ── */
+        .slabel {
+            font-size: 10px;
+            font-weight: 800;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        /* ── FLOWS TABLE ── */
+        .flows {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-top: 28px;
+        }
+
+        .flows h2 {
+            font-size: 12px;
+            font-weight: 800;
+            color: #e6edf3;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 10px;
+        }
+
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 10px;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 11px;
+            color: #8b949e;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+        }
+
+        .fi-from {
+            color: #58a6ff;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .fi-to {
+            color: #56d364;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .fi-via {
+            color: #8b949e;
+            font-size: 10px;
+        }
+
+        .fi-arr {
+            color: #6e7681;
+            flex-shrink: 0;
+        }
+
+        /* ── LEGEND ── */
+        .legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding: 16px 20px;
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+        }
+
+        .legend-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .leg {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        .ldot {
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .main {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .lcol {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 270px;
+            flex-shrink: 0;
+        }
+
+        .rcol {
+            flex: 1;
+        }
+
+        /* ── SECRETS BOX ── */
+        .secrets-box {
+            margin-top: 10px;
+            border-top: 1px solid rgba(218, 54, 51, 0.2);
+            padding-top: 10px;
+            text-align: left;
+        }
+
+        .secret-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 9.5px;
+            color: #ff7b72;
+            padding: 2px 0;
+            line-height: 1.5;
+        }
+
+        /* ── AZURE HEADER ── */
+        .az-header {
+            font-size: 11px;
+            font-weight: 800;
+            color: #58a6ff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ TITLE ═══ -->
+    <div class="title">
+        <h1>🏗️ Capstone Project — Dev / QA Architecture</h1>
+        <p>Azure Infrastructure &nbsp;·&nbsp; CI/CD Pipelines &nbsp;·&nbsp; App Services &nbsp;·&nbsp; Networking
+            &nbsp;·&nbsp; Secrets &nbsp;·&nbsp; Monitoring</p>
+        <div class="title-bar"></div>
+    </div>
+
+    <!-- ═══ MAIN LAYOUT ═══ -->
+    <div class="main">
+
+        <!-- ═══════════════════════════════════
+       LEFT: Developer + Azure DevOps
+  ════════════════════════════════════ -->
+        <div class="lcol">
+
+            <!-- Developer -->
+            <div class="card c-dev" style="width:100%">
+                <div class="icon">👩‍💻</div>
+                <div class="name">Developer Workstation</div>
+                <div class="sub">Writes code in FE / BE / Infra repos</div>
+                <div style="margin-top:8px">
+                    <span class="badge b-pub">git push → dev</span>
+                </div>
+            </div>
+
+            <div class="arr-d">↓</div>
+
+            <!-- Azure DevOps -->
+            <div class="zone z-ado" style="width:100%">
+                <div class="ztag">🔄 Azure DevOps</div>
+                <div style="margin-top:6px">
+
+                    <div class="slabel">Infra Pipeline</div>
+                    <div style="font-size:9.5px; color:#8b949e; margin-bottom:6px">Triggers on <code
+                            style="color:#fdb366">dev</code> branch push</div>
+                    <div class="stages">
+                        <span class="stage">⚙️ tf init</span>
+                        <span class="sa">›</span>
+                        <span class="stage">🔎 checkov</span>
+                        <span class="sa">›</span>
+                        <span class="stage">📋 plan</span>
+                        <span class="sa">›</span>
+                        <span class="stage">🚀 apply</span>
+                    </div>
+
+                    <div class="div"></div>
+
+                    <div class="slabel">FE &amp; BE App Pipelines</div>
+                    <div style="font-size:9.5px; color:#8b949e; margin-bottom:6px">Triggers on <code
+                            style="color:#fdb366">dev</code> branch (not PR)</div>
+                    <div class="stages">
+                        <span class="stage">🧪 hadolint</span>
+                        <span class="sa">›</span>
+                        <span class="stage">🐳 build</span>
+                        <span class="sa">›</span>
+                        <span class="stage">🔍 trivy</span>
+                        <span class="sa">›</span>
+                        <span class="stage">🔍 scout</span>
+                        <span class="sa">›</span>
+                        <span class="stage">📤 ACR push</span>
+                        <span class="sa">›</span>
+                        <span class="stage">🚀 deploy</span>
+                    </div>
+
+                    <div
+                        style="margin-top:12px; font-size:9.5px; color:#6e7681; border-top:1px solid rgba(251,133,0,0.15); padding-top:10px; line-height:1.8">
+                        📦 Image saved as pipeline artifact (.tar)<br>
+                        🔐 Checkov in soft-fail mode for dev<br>
+                        🏷️ Image tagged with branch name (e.g. <code style="color:#fdb366">:dev</code>)
+                    </div>
+                </div>
+            </div>
+
+            <div class="arr-d" style="color:#2da44e">↓</div>
+            <div class="arr-lbl" style="text-align:center; width:100%">provisions all resources &amp; wires up
+                identities</div>
+            <div class="arr-d">↓</div>
+
+            <!-- End user -->
+            <div class="card c-usr" style="width:100%">
+                <div class="icon">🌍</div>
+                <div class="name">End User</div>
+                <div class="sub">Accesses app via browser<br>HTTPS → FE App Service</div>
+                <div style="margin-top:8px"><span class="badge b-pub">Public Internet</span></div>
+            </div>
+
+        </div>
+
+        <!-- right arrow -->
+        <div style="display:flex; flex-direction:column; align-items:center; padding-top:140px; flex-shrink:0; gap:6px">
+            <div style="font-size:26px; color:#58a6ff">→</div>
+            <div class="arr-lbl" style="color:#58a6ff">triggers<br>pipelines</div>
+            <div style="height:130px; border-left:1px dashed #30363d; margin-top:8px"></div>
+            <div style="font-size:18px; color:#2da44e">→</div>
+            <div class="arr-lbl" style="color:#2da44e">docker push<br>image :dev</div>
+        </div>
+
+        <!-- ═══════════════════════════════════
+       RIGHT: Azure Cloud
+  ════════════════════════════════════ -->
+        <div class="rcol">
+            <div class="zone z-azure" style="padding:24px">
+                <div class="az-header">☁️ Microsoft Azure Cloud</div>
+
+                <!-- ─── SHARED RESOURCE GROUP ─── -->
+                <div class="zone z-shared" style="margin-bottom:20px">
+                    <div class="ztag">🟣 Shared Resource Group — rg-capstoneProject-shared-centralindia-001</div>
+
+                    <div class="row" style="flex-wrap:nowrap; margin-top:8px">
+
+                        <!-- ACR -->
+                        <div class="card c-acr" style="min-width:180px">
+                            <div class="icon">🐳</div>
+                            <div class="name">Azure Container Registry</div>
+                            <div class="sub">acrcapstoneprojectshared001<br>SKU: Standard · admin enabled</div>
+                            <div style="margin-top:8px">
+                                <span class="badge b-mi">AcrPull via MI</span>
+                            </div>
+                            <div
+                                style="margin-top:6px; font-size:9.5px; color:#8b949e; border-top:1px solid #30363d; padding-top:6px; width:100%; text-align:left">
+                                📦 Stores FE image: <code style="color:#58a6ff">fe:dev</code><br>
+                                📦 Stores BE image: <code style="color:#58a6ff">be:dev</code>
+                            </div>
+                        </div>
+
+                        <!-- Key Vault -->
+                        <div class="card c-kv" style="min-width:240px; flex:1">
+                            <div class="icon">🔑</div>
+                            <div class="name">Azure Key Vault</div>
+                            <div class="sub">kv-capstoneprojectshared &nbsp;·&nbsp; RBAC-enabled<br>soft-delete 90d ·
+                                purge protection off</div>
+                            <div class="secrets-box" style="width:100%">
+                                <div
+                                    style="font-size:9px; color:#8b949e; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px">
+                                    Secrets inside:</div>
+                                <div class="secret-item">🔒 <span>sql-admin-username-dev</span></div>
+                                <div class="secret-item">🔒 <span>sql-admin-password-dev</span></div>
+                                <div class="secret-item">🔒 <span>appi-connection-string-dev</span></div>
+                                <div style="margin-top:6px; font-size:9px; color:#6e7681">⚡ Auto-generated by Terraform
+                                    <code style="color:#fdb366">sql_admin_credentials</code> module</div>
+                            </div>
+                        </div>
+
+                        <!-- Storage -->
+                        <div class="card c-stor" style="min-width:180px">
+                            <div class="icon">🗄️</div>
+                            <div class="name">Storage Account</div>
+                            <div class="sub">stcapstoneprojecttfstate001<br>Terraform remote state backend</div>
+                            <div style="margin-top:8px">
+                                <span class="badge b-priv">State Lock</span>
+                            </div>
+                            <div
+                                style="margin-top:6px; font-size:9.5px; color:#8b949e; border-top:1px solid #30363d; padding-top:6px; width:100%; text-align:left">
+                                📋 terraform.tfstate stored here<br>
+                                🔒 blob container: tfstate
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ─── DEV/QA RESOURCE GROUP ─── -->
+                <div class="zone z-devqa">
+                    <div class="ztag">🟢 Dev / QA Resource Group — rg-capstoneProject-{env}-centralindia-001</div>
+
+                    <div class="row" style="flex-wrap:nowrap; margin-top:10px; align-items:flex-start">
+
+                        <!-- VNet -->
+                        <div class="zone z-vnet" style="flex:1">
+                            <div class="ztag">🌐 Virtual Network — vnet-capstoneProject-{env}-centralindia-001</div>
+
+                            <!-- App Subnet -->
+                            <div class="z-snet-app">
+                                <div class="ztag">📦 App Subnet — snet-app-{env}-001 &nbsp;(delegated:
+                                    Microsoft.Web/serverFarms)</div>
+                                <div class="nsg">🛡️ NSG: nsg-app-{env}-001 &nbsp;→ associated via nsg-association
+                                    module</div>
+
+                                <div class="row" style="flex-wrap:nowrap; gap:12px">
+
+                                    <!-- FE -->
+                                    <div class="card c-fe" style="flex:1">
+                                        <div class="icon">🌍</div>
+                                        <div class="name">FE App Service</div>
+                                        <div class="sub">app-fe-{env}-centralindia-001<br>Flask app · Linux container ·
+                                            Port 3000</div>
+                                        <div style="margin-top:7px">
+                                            <span class="badge b-pub">Public ✓</span>
+                                            <span class="badge b-mi">System Identity</span>
+                                            <span class="badge b-vnet">VNet Integrated</span>
+                                        </div>
+                                        <div
+                                            style="margin-top:9px; text-align:left; width:100%; font-size:9.5px; color:#8b949e; line-height:1.7; border-top:1px solid #30363d; padding-top:8px">
+                                            <div>🔗 <code style="color:#fdb366">BACKEND_API_URL</code> → BE private URL
+                                            </div>
+                                            <div>🔑 <code style="color:#fdb366">APPINSIGHTS_CONN_STRING</code> → @KV ref
+                                            </div>
+                                            <div>🐳 Image: <code style="color:#58a6ff">acr.../fe:{env}</code></div>
+                                            <div>📊 HTTP logs → Log Analytics (7d)</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col"
+                                        style="align-items:center; justify-content:center; gap:3px; padding-top:30px">
+                                        <div style="font-size:16px; color:#58a6ff">→</div>
+                                        <div style="font-size:8.5px; color:#6e7681; text-align:center; max-width:70px">
+                                            BACKEND_API_URL<br>→ PE → BE</div>
+                                    </div>
+
+                                    <!-- BE -->
+                                    <div class="card c-be" style="flex:1">
+                                        <div class="icon">⚙️</div>
+                                        <div class="name">BE App Service</div>
+                                        <div class="sub">app-be-{env}-centralindia-001<br>Flask app · Linux container ·
+                                            Port 5000</div>
+                                        <div style="margin-top:7px">
+                                            <span class="badge b-priv">Private only</span>
+                                            <span class="badge b-mi">System Identity</span>
+                                            <span class="badge b-vnet">VNet Integrated</span>
+                                        </div>
+                                        <div
+                                            style="margin-top:9px; text-align:left; width:100%; font-size:9.5px; color:#8b949e; line-height:1.7; border-top:1px solid #30363d; padding-top:8px">
+                                            <div>🗄️ <code style="color:#fdb366">DB_SERVER</code> / <code
+                                                    style="color:#fdb366">DB_DATABASE</code></div>
+                                            <div>🔑 <code style="color:#fdb366">DB_USERNAME</code> → @KV ref</div>
+                                            <div>🔑 <code style="color:#fdb366">DB_PASSWORD</code> → @KV ref</div>
+                                            <div>🔑 <code style="color:#fdb366">APPINSIGHTS_CONN_STRING</code> → @KV ref
+                                            </div>
+                                            <div>🐳 Image: <code style="color:#58a6ff">acr.../be:{env}</code></div>
+                                            <div>📊 HTTP logs → Log Analytics (7d)</div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- PE Subnet -->
+                            <div class="z-snet-pe">
+                                <div class="ztag">🔐 Private Endpoint Subnet — snet-private-endpoints-{env}-001</div>
+                                <div class="nsg">🛡️ NSG: nsg-private-endpoints-{env}-001 &nbsp;→ associated via
+                                    nsg-association module</div>
+
+                                <div class="row" style="flex-wrap:nowrap; gap:12px">
+
+                                    <div class="card c-pe" style="flex:1">
+                                        <div class="icon">🔗</div>
+                                        <div class="name">PE → Key Vault</div>
+                                        <div class="sub">pep-kv-{env}-001<br>subresource: vault</div>
+                                        <div style="margin-top:6px; font-size:9px; color:#5eead4">psc-kv-{env}-001</div>
+                                    </div>
+
+                                    <div class="card c-pe" style="flex:1">
+                                        <div class="icon">🔗</div>
+                                        <div class="name">PE → SQL Server</div>
+                                        <div class="sub">pep-sql-{env}-001<br>subresource: sqlServer</div>
+                                        <div style="margin-top:6px; font-size:9px; color:#5eead4">psc-sql-{env}-001
+                                        </div>
+                                    </div>
+
+                                    <div class="card c-pe" style="flex:1">
+                                        <div class="icon">🔗</div>
+                                        <div class="name">PE → BE App Service</div>
+                                        <div class="sub">pep-be-{env}-001<br>subresource: sites</div>
+                                        <div style="margin-top:6px; font-size:9px; color:#5eead4">psc-be-{env}-001</div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- DNS Zones -->
+                            <div class="z-dns">
+                                <div class="ztag">📡 Private DNS Zones — linked to VNet for name resolution</div>
+
+                                <div class="row" style="flex-wrap:nowrap; gap:12px">
+
+                                    <div class="card c-dns" style="flex:1; padding:10px 12px">
+                                        <div class="icon" style="font-size:22px">🌐</div>
+                                        <div class="name" style="font-size:10px">privatelink.vaultcore.azure.net</div>
+                                        <div class="sub">resolves → PE KV private IP</div>
+                                    </div>
+
+                                    <div class="card c-dns" style="flex:1; padding:10px 12px">
+                                        <div class="icon" style="font-size:22px">🌐</div>
+                                        <div class="name" style="font-size:10px">privatelink.database.windows.net</div>
+                                        <div class="sub">resolves → PE SQL private IP</div>
+                                    </div>
+
+                                    <div class="card c-dns" style="flex:1; padding:10px 12px">
+                                        <div class="icon" style="font-size:22px">🌐</div>
+                                        <div class="name" style="font-size:10px">privatelink.azurewebsites.net</div>
+                                        <div class="sub">resolves → PE BE App private IP</div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- SQL + Monitoring -->
+                        <div class="col" style="min-width:210px; max-width:230px">
+
+                            <div class="card c-sql" style="width:100%">
+                                <div class="icon">🗄️</div>
+                                <div class="name">Azure SQL Server</div>
+                                <div class="sub">sql{project}{env}<br>TLS 1.2 · version: 12.0</div>
+                                <div style="margin-top:7px">
+                                    <span class="badge b-priv">No Public Access</span>
+                                </div>
+                                <div
+                                    style="margin-top:8px; font-size:9.5px; color:#8b949e; width:100%; text-align:left; border-top:1px solid #30363d; padding-top:7px">
+                                    👤 Admin credentials from<br><code style="color:#da3633">Key Vault</code>
+                                    secrets<br>
+                                    🔒 Accessible via PE only
+                                </div>
+                            </div>
+
+                            <div class="card c-sqldb" style="width:100%">
+                                <div class="icon">💾</div>
+                                <div class="name">SQL Database</div>
+                                <div class="sub">sqldb-capstoneproject-{env}<br>General Purpose SKU</div>
+                            </div>
+
+                            <div style="height:16px"></div>
+
+                            <div class="card c-mon" style="width:100%">
+                                <div class="icon">📊</div>
+                                <div class="name">Log Analytics Workspace</div>
+                                <div class="sub">log-capstoneProject-{env}-...<br>SKU: PerGB2018 · 30-day retention
+                                </div>
+                                <div
+                                    style="margin-top:8px; font-size:9.5px; color:#8b949e; width:100%; text-align:left; border-top:1px solid #30363d; padding-top:7px">
+                                    📥 Receives logs from:<br>
+                                    &nbsp; · FE App Service<br>
+                                    &nbsp; · BE App Service<br>
+                                    &nbsp; · App Insights
+                                </div>
+                            </div>
+
+                            <div class="card c-appi" style="width:100%">
+                                <div class="icon">📈</div>
+                                <div class="name">Application Insights</div>
+                                <div class="sub">appi-capstoneProject-{env}-...<br>Linked to Log Analytics</div>
+                                <div
+                                    style="margin-top:8px; font-size:9.5px; color:#8b949e; width:100%; text-align:left; border-top:1px solid #30363d; padding-top:7px">
+                                    🔑 Connection string stored<br>in Key Vault as secret<br>
+                                    🏷️ <code style="color:#fdb366">appi-connection-string-{env}</code>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ DATA FLOWS ═══ -->
+    <div class="flows">
+        <h2>🔀 Key Data Flows</h2>
+        <div class="flow-grid">
+
+            <div class="flow-item">
+                <span class="fi-from">Developer</span>
+                <span class="fi-arr">──git push──▶</span>
+                <span class="fi-to">Azure DevOps</span>
+                <span class="fi-via">&nbsp;triggers infra + FE/BE pipelines on dev branch</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">ADO Pipeline</span>
+                <span class="fi-arr">──docker push──▶</span>
+                <span class="fi-to">ACR</span>
+                <span class="fi-via">&nbsp;after Trivy + Scout pass, tagged :dev</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">FE / BE App Service</span>
+                <span class="fi-arr">──AcrPull──▶</span>
+                <span class="fi-to">ACR</span>
+                <span class="fi-via">&nbsp;Managed Identity pulls container image on startup</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">FE / BE App Service</span>
+                <span class="fi-arr">──@KV ref──▶</span>
+                <span class="fi-to">Key Vault</span>
+                <span class="fi-via">&nbsp;KV Secrets User role · resolves app settings at runtime</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">BE App Service</span>
+                <span class="fi-arr">──ODBC──▶</span>
+                <span class="fi-to">SQL Server</span>
+                <span class="fi-via">&nbsp;via PE + privatelink.database.windows.net DNS zone</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">FE App Service</span>
+                <span class="fi-arr">──HTTPS──▶</span>
+                <span class="fi-to">BE App Service</span>
+                <span class="fi-via">&nbsp;via PE pep-be-{env}-001 + privatelink.azurewebsites.net</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">Terraform Apply</span>
+                <span class="fi-arr">──stores──▶</span>
+                <span class="fi-to">Key Vault</span>
+                <span class="fi-via">&nbsp;random SQL creds via sql_admin_credentials module</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">Terraform</span>
+                <span class="fi-arr">──reads/writes──▶</span>
+                <span class="fi-to">Storage Account</span>
+                <span class="fi-via">&nbsp;terraform.tfstate with state locking</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">App Services</span>
+                <span class="fi-arr">──telemetry──▶</span>
+                <span class="fi-to">Log Analytics</span>
+                <span class="fi-via">&nbsp;HTTP logs 7d file retention + App Insights SDK metrics</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">End User</span>
+                <span class="fi-arr">──HTTPS──▶</span>
+                <span class="fi-to">FE App Service</span>
+                <span class="fi-via">&nbsp;public internet · only FE has public_network_access = true</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">ADO Infra Pipeline</span>
+                <span class="fi-arr">──az webapp deploy──▶</span>
+                <span class="fi-to">App Service</span>
+                <span class="fi-via">&nbsp;updates container image tag via az webapp config container set</span>
+            </div>
+
+            <div class="flow-item">
+                <span class="fi-from">Private Endpoint Subnet</span>
+                <span class="fi-arr">──resolves via──▶</span>
+                <span class="fi-to">Private DNS Zones</span>
+                <span class="fi-via">&nbsp;3 zones linked to VNet — KV, SQL, App Service</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══ LEGEND ═══ -->
+    <div class="legend">
+        <div class="legend-title">Legend</div>
+        <div class="leg">
+            <div class="ldot" style="background:#8250df"></div>Shared Resource Group (ACR, KV, Storage)
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#2da44e"></div>Dev / QA Resource Group
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#1b7a8a"></div>Virtual Network (VNet)
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#4493f8; opacity:.8"></div>App Subnet (delegated to App Service Plans)
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#0d9488; opacity:.8"></div>Private Endpoint Subnet
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#fb8500; opacity:.8"></div>Private DNS Zones / Azure DevOps
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#da3633"></div>Key Vault / Secrets
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#0078D4"></div>ACR / SQL
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#22d3ee"></div>Monitoring (Log Analytics + App Insights)
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#58a6ff; border-radius:50%"></div>System-Assigned Managed Identity (role
+            assignments)
+        </div>
+        <div class="leg">
+            <div class="ldot" style="background:#30363d; border:1.5px dashed #6e7681"></div>No public access — reachable
+            via Private Endpoint only
+        </div>
+    </div>
+
+</body>
+
+</html>
